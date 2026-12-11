@@ -42,23 +42,5 @@
    ```bash
    git clone https://github.com/你的用户名/你的仓库名.git
 
-项目结构
-bookstore
-├── src/main/java
-│   └── com.bookstore
-│       ├── controller    # 控制层
-│       ├── service       # 业务逻辑层
-│       ├── mapper        # 持久层接口
-│       └── pojo          # 实体类
-├── src/main/resources
-│   ├── mapper            # MyBatis SQL 映射文件
-│   ├── applicationContext.xml # Spring 核心配置
-│   ├── spring-mvc.xml    # SpringMVC 配置
-│   └── jdbc.properties   # 数据库配置（已忽略）
-├── src/main/webapp
-│   ├── WEB-INF/jsp       # JSP 页面
-│   ├── css / js / images # 静态资源
-│   └── WEB-INF/web.xml   # Web 核心配置
-└── pom.xml               # Maven 依赖配置
 
  
