@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookstore.mapper.OrderDetailMapper">
+
+    <insert id="batchInsertDetail">
+        INSERT INTO t_order_detail(order_id,book_id,count)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId},#{item.bookId},#{item.count})
+        </foreach>
+    </insert>
+
+    <select id="findByOrderId" resultType="com.bookstore.pojo.OrderDetail">
+        SELECT * FROM t_order_detail WHERE order_id = #{orderId}
+    </select>
+</mapper>

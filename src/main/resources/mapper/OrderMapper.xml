@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookstore.mapper.OrderMapper">
+
+    <!-- 改造：继承原有主表字段，增加一对多明细 -->
+    <resultMap id="OrderResultMap" type="com.bookstore.pojo.Order">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="total" property="total"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="receive_address" property="receiveAddress"/>
+        <!-- 一对多：订单详情，ofType 写你自己 OrderDetail 的全类名 -->
+        <collection property="orderDetailList" ofType="com.bookstore.pojo.OrderDetail">
+            <id column="detail_id" property="id"/>
+            <result column="order_id" property="orderId"/>
+            <result column="book_id" property="bookId"/>
+            <result column="book_name" property="bookName"/>
+            <result column="count" property="count"/>
+            <result column="price" property="price"/>
+        </collection>
+    </resultMap>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order(user_id,total,status,receive_address,create_time)
+        VALUES(#{userId},#{total},#{status},#{receiveAddress},#{createTime})
+    </insert>
+
+    <select id="findByUserId" resultType="com.bookstore.pojo.Order">
+        SELECT * FROM t_order WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <!-- 重点：改成 resultMap，关联订单详情 + 图书名 -->
+    <select id="listAllOrder" resultMap="OrderResultMap">
+        SELECT o.*, od.id detail_id, od.order_id, od.book_id, od.count, b.price, b.book_name
+        FROM t_order o
+                 LEFT JOIN t_order_detail od ON o.id = od.order_id
+                 LEFT JOIN t_book b ON od.book_id = b.id
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="getByUserId" resultType="com.bookstore.pojo.Order">
+        SELECT id,user_id,total,status,create_time,receive_address
+        FROM t_order
+        WHERE user_id = #{userId}
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE t_order
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="getOrderById" resultType="com.bookstore.pojo.Order">
+        SELECT id,user_id,total,status,create_time,receive_address
+        FROM t_order
+        WHERE id = #{id}
+    </select>
+
+    <!-- 如果不需要单独这个，后面可以删掉；或者也改成 resultMap -->
+    <select id="selectAllOrder" resultType="com.bookstore.pojo.Order">
+        SELECT * FROM t_order
+    </select>
+
+</mapper>

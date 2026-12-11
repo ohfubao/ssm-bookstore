@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookstore.mapper.BookMapper">
+
+    <!-- 通用结果映射：新增 author 映射 -->
+    <resultMap id="BookResultMap" type="com.bookstore.pojo.Book">
+        <id column="id" property="id"/>
+        <result column="book_name" property="name"/>
+        <result column="second_type_id" property="secondTypeId"/>
+        <result column="author_id" property="authorId"/>
+        <result column="publish_id" property="publishId"/>
+        <result column="price" property="price"/>
+        <result column="stock" property="stock"/>
+        <result column="image" property="image"/>
+        <result column="is_recommend" property="isRecommend"/>
+        <!-- 新增这一行：直接存的作者文字 -->
+        <result column="author" property="author"/>
+        <!-- 联表别名（旧逻辑保留） -->
+        <result column="author_name" property="authorName"/>
+        <result column="publish_name" property="publishName"/>
+        <result column="second_type_name" property="secondTypeName"/>
+    </resultMap>
+
+    <!-- 查询推荐图书，联表，拿到作者、出版社 -->
+    <select id="findRecommendBooks" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name
+        FROM t_book b
+                 LEFT JOIN t_author a ON b.author_id = a.id
+                 LEFT JOIN t_publish p ON b.publish_id = p.id
+                 LEFT JOIN t_second_type st ON b.second_type_id = st.id
+        WHERE b.is_recommend = 1
+    </select>
+
+
+    <!-- 新增：查询【最新上架图书】，按id倒序，取前6本 -->
+    <select id="findLatestBooks" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name, st.type_name second_type_name
+        FROM t_book b
+                 LEFT JOIN t_author a ON b.author_id = a.id
+                 LEFT JOIN t_publish p ON b.publish_id = p.id
+                 LEFT JOIN t_second_type st ON b.second_type_id = st.id
+        ORDER BY b.id DESC
+            LIMIT 6
+    </select>
+
+    <!-- 2. 根据二级分类查询图书 -->
+    <select id="findBySecondType" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name, st.type_name second_type_name
+        FROM t_book b
+                 LEFT JOIN t_author a ON b.author_id = a.id
+                 LEFT JOIN t_publish p ON b.publish_id = p.id
+                 LEFT JOIN t_second_type st ON b.second_type_id = st.id
+        WHERE b.second_type_id = #{secondTypeId}
+    </select>
+
+    <!-- 3. 多条件动态查询：书名模糊查询 -->
+    <select id="findByCondition" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name, st.type_name second_type_name
+        FROM t_book b
+        LEFT JOIN t_author a ON b.author_id = a.id
+        LEFT JOIN t_publish p ON b.publish_id = p.id
+        LEFT JOIN t_second_type st ON b.second_type_id = st.id
+        <where>
+            <if test="bookName != null and bookName != ''">
+                b.book_name LIKE CONCAT('%',#{bookName},'%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 4. 库存扣减，防超卖 -->
+    <update id="reduceStock">
+        UPDATE t_book
+        SET stock = stock - #{count}
+        WHERE id = #{id} AND stock >= #{count}
+    </update>
+
+    <!-- 5. 根据id查询图书 -->
+    <select id="findById" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name, st.type_name second_type_name
+        FROM t_book b
+                 LEFT JOIN t_author a ON b.author_id = a.id
+                 LEFT JOIN t_publish p ON b.publish_id = p.id
+                 LEFT JOIN t_second_type st ON b.second_type_id = st.id
+        WHERE b.id = #{id}
+    </select>
+
+    <!-- 新增图书：增加 author 字段 -->
+    <insert id="insertBook">
+        INSERT INTO t_book(second_type_id,author_id,publish_id,book_name,price,stock,image,is_recommend,author)
+        VALUES(#{secondTypeId},#{authorId},#{publishId},#{name},#{price},#{stock},#{image},#{isRecommend},#{author})
+    </insert>
+
+    <!-- 修改图书，动态更新：增加 author 判断 -->
+    <update id="updateBook">
+        UPDATE t_book
+        <set>
+            <if test="secondTypeId != null">second_type_id = #{secondTypeId},</if>
+            <if test="authorId != null">author_id = #{authorId},</if>
+            <if test="publishId != null">publish_id = #{publishId},</if>
+            <if test="name != null and name != ''">book_name = #{name},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="image != null and image != ''">image = #{image},</if>
+            <if test="isRecommend != null">is_recommend = #{isRecommend},</if>
+            <if test="author != null and author != ''">author = #{author}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除图书 -->
+    <delete id="deleteBook">
+        DELETE FROM t_book WHERE id = #{id}
+    </delete>
+
+    <!-- 查询全部图书（后台管理列表使用） -->
+    <select id="selectAllBook" resultMap="BookResultMap">
+        SELECT b.*, a.author_name author_name, p.publish_name publish_name, st.type_name second_type_name
+        FROM t_book b
+                 LEFT JOIN t_author a ON b.author_id = a.id
+                 LEFT JOIN t_publish p ON b.publish_id = p.id
+                 LEFT JOIN t_second_type st ON b.second_type_id = st.id
+    </select>
+
+</mapper>

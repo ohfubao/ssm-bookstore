@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookstore.mapper.SecondTypeMapper">
+    <resultMap id="TypeResultMap" type="com.bookstore.pojo.SecondType">
+        <id column="id" property="id"/>
+        <!-- 数据库 type_name → 实体 name -->
+        <result column="type_name" property="name"/>
+        <result column="first_type_id" property="firstTypeId"/>
+    </resultMap>
+
+    <select id="selectAllType" resultMap="TypeResultMap">
+        SELECT id, type_name, first_type_id FROM t_second_type
+    </select>
+</mapper>

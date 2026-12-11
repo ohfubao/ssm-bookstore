@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookstore.mapper.AuthorMapper">
+
+    <!-- 原来的，不动！别的地方还在调用 selectAllAuthor -->
+    <select id="selectAllAuthor" resultType="com.bookstore.pojo.Author">
+        SELECT id, author_name AS name FROM t_author
+    </select>
+
+    <!-- 新增：根据作者名字查询 -->
+    <select id="selectByName" resultType="com.bookstore.pojo.Author">
+        SELECT id, author_name AS name FROM t_author WHERE author_name = #{name}
+    </select>
+
+    <!-- 新增：新增作者，拿到自增id -->
+    <insert id="insertAuthor" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_author(author_name) VALUES (#{name})
+    </insert>
+
+    <!-- ========== 新增：专门给图书编辑下拉框用 ========== -->
+    <resultMap id="authorResultMap" type="com.bookstore.pojo.Author">
+        <id column="id" property="id"/>
+        <result column="author_name" property="name"/>
+    </resultMap>
+
+    <select id="selectAllAuthorForBook" resultMap="authorResultMap">
+        SELECT id, author_name FROM t_author
+    </select>
+
+</mapper>
